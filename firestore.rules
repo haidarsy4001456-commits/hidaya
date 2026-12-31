@@ -1,0 +1,288 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Read-only SDK connectivity check endpoint
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 200))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll(['userId', 'language', 'theme', 'calculationMethod', 'asrJuristic', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'language', 'theme', 'fontScale', 'cityId', 'cityName',
+          'latitude', 'longitude', 'calculationMethod', 'asrJuristic',
+          'highLatitudeRule', 'adConsent', 'homeCardOrder', 'hiddenHomeCards', 'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.language in ['ar', 'en']
+        && data.theme in ['light', 'dark']
+        && (!('fontScale' in data) || (data.fontScale is number && data.fontScale >= 0.85 && data.fontScale <= 1.4))
+        && (!('cityId' in data) || (data.cityId is string && data.cityId.size() <= 64))
+        && (!('cityName' in data) || (data.cityName is string && data.cityName.size() <= 120))
+        && (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90))
+        && (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180))
+        && data.calculationMethod is string && data.calculationMethod.size() >= 1 && data.calculationMethod.size() <= 40
+        && data.asrJuristic in ['shafi', 'hanafi']
+        && (!('highLatitudeRule' in data) || data.highLatitudeRule in ['middle_of_the_night', 'seventh_of_the_night', 'twilight_angle'])
+        && (!('adConsent' in data) || data.adConsent in ['unset', 'personalized', 'non_personalized', 'declined'])
+        && (!('homeCardOrder' in data) || (
+          data.homeCardOrder is list
+          && data.homeCardOrder.size() <= 12
+          && (data.homeCardOrder.size() == 0 || (data.homeCardOrder[0] is string && data.homeCardOrder[0].size() <= 40))
+        ))
+        && (!('hiddenHomeCards' in data) || (
+          data.hiddenHomeCards is list
+          && data.hiddenHomeCards.size() <= 12
+          && (data.hiddenHomeCards.size() == 0 || (data.hiddenHomeCards[0] is string && data.hiddenHomeCards[0].size() <= 40))
+        ))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll(['userId', 'lastReadSurah', 'lastReadAyah', 'tasbihDailyCount', 'tasbihTotalCount', 'updatedAt'])
+        && data.keys().hasOnly([
+          'userId', 'lastReadSurah', 'lastReadAyah', 'khatmaGoalPagesPerDay',
+          'khatmaCompletedPages', 'tasbihDailyCount', 'tasbihTotalCount',
+          'tasbihTarget', 'tasbihSelectedDhikr', 'ramadanFastingDays',
+          'knowledgeCompletedIds', 'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.lastReadSurah is int && data.lastReadSurah >= 1 && data.lastReadSurah <= 114
+        && data.lastReadAyah is int && data.lastReadAyah >= 1 && data.lastReadAyah <= 286
+        && (!('khatmaGoalPagesPerDay' in data) || (data.khatmaGoalPagesPerDay is int && data.khatmaGoalPagesPerDay >= 1 && data.khatmaGoalPagesPerDay <= 604))
+        && (!('khatmaCompletedPages' in data) || (data.khatmaCompletedPages is int && data.khatmaCompletedPages >= 0 && data.khatmaCompletedPages <= 604))
+        && data.tasbihDailyCount is int && data.tasbihDailyCount >= 0 && data.tasbihDailyCount <= 100000
+        && data.tasbihTotalCount is int && data.tasbihTotalCount >= 0 && data.tasbihTotalCount <= 10000000
+        && (!('tasbihTarget' in data) || (data.tasbihTarget is int && data.tasbihTarget >= 1 && data.tasbihTarget <= 100000))
+        && (!('tasbihSelectedDhikr' in data) || (data.tasbihSelectedDhikr is string && data.tasbihSelectedDhikr.size() <= 200))
+        && (!('ramadanFastingDays' in data) || (
+          data.ramadanFastingDays is list
+          && data.ramadanFastingDays.size() <= 30
+          && (data.ramadanFastingDays.size() == 0 || (data.ramadanFastingDays[0] is int && data.ramadanFastingDays[0] >= 1 && data.ramadanFastingDays[0] <= 30))
+        ))
+        && (!('knowledgeCompletedIds' in data) || (
+          data.knowledgeCompletedIds is list
+          && data.knowledgeCompletedIds.size() <= 100
+          && (data.knowledgeCompletedIds.size() == 0 || (data.knowledgeCompletedIds[0] is string && data.knowledgeCompletedIds[0].size() <= 64))
+        ))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserFavorite(data, userId, favoriteId) {
+      return data.keys().hasAll(['id', 'userId', 'itemType', 'itemId', 'title', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'itemType', 'itemId', 'title', 'subtitle', 'createdAt'])
+        && data.id == favoriteId
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.itemType in ['ayah', 'hadith', 'dua', 'dhikr', 'knowledge']
+        && data.itemId is string && data.itemId.size() >= 1 && data.itemId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 300))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserReminder(data, userId, reminderId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'category', 'enabled', 'soundMode', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'category', 'timeHHMM', 'enabled', 'soundMode', 'updatedAt'])
+        && data.id == reminderId
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category in ['prayer', 'adhkar', 'quran', 'event', 'ramadan']
+        && (!('timeHHMM' in data) || (data.timeHHMM is string && data.timeHHMM.size() == 5 && data.timeHHMM.matches('^([01]\\d|2[0-3]):([0-5]\\d)$')))
+        && data.enabled is bool
+        && data.soundMode in ['adhan', 'chime', 'silent', 'off']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorshipLog(data, userId, dateKey) {
+      return data.keys().hasAll(['dateKey', 'userId', 'prayersCompleted', 'adhkarMorning', 'adhkarEvening', 'quranPagesRead', 'updatedAt'])
+        && data.keys().hasOnly(['dateKey', 'userId', 'prayersCompleted', 'adhkarMorning', 'adhkarEvening', 'quranPagesRead', 'fasting', 'updatedAt'])
+        && data.dateKey == dateKey
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.prayersCompleted is list
+        && data.prayersCompleted.size() <= 5
+        && (data.prayersCompleted.size() == 0 || (data.prayersCompleted[0] is string && data.prayersCompleted[0].size() <= 20))
+        && data.adhkarMorning is bool
+        && data.adhkarEvening is bool
+        && data.quranPagesRead is int && data.quranPagesRead >= 0 && data.quranPagesRead <= 604
+        && (!('fasting' in data) || data.fasting is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /settings/{settingDocId} {
+        allow get: if isValidId(userId) && isValidId(settingDocId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(settingDocId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserSettings(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(settingDocId)
+          && isOwner(userId)
+          && isValidUserSettings(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'language', 'theme', 'fontScale', 'cityId', 'cityName',
+            'latitude', 'longitude', 'calculationMethod', 'asrJuristic',
+            'highLatitudeRule', 'adConsent', 'homeCardOrder', 'hiddenHomeCards', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(settingDocId) && isOwner(userId);
+      }
+
+      match /progress/{progressDocId} {
+        allow get: if isValidId(userId) && isValidId(progressDocId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(progressDocId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserProgress(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(progressDocId)
+          && isOwner(userId)
+          && isValidUserProgress(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'lastReadSurah', 'lastReadAyah', 'khatmaGoalPagesPerDay',
+            'khatmaCompletedPages', 'tasbihDailyCount', 'tasbihTotalCount',
+            'tasbihTarget', 'tasbihSelectedDhikr', 'ramadanFastingDays',
+            'knowledgeCompletedIds', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(progressDocId) && isOwner(userId);
+      }
+
+      match /favorites/{favoriteId} {
+        allow get: if isValidId(userId) && isValidId(favoriteId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(favoriteId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserFavorite(incoming(), userId, favoriteId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(favoriteId) && isOwner(userId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidUserReminder(incoming(), userId, reminderId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidUserReminder(incoming(), userId, reminderId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'timeHHMM', 'enabled', 'soundMode', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+      }
+
+      match /worshipLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidWorshipLog(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && isValidWorshipLog(incoming(), userId, dateKey)
+          && incoming().dateKey == existing().dateKey
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['prayersCompleted', 'adhkarMorning', 'adhkarEvening', 'quranPagesRead', 'fasting', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+      }
+    }
+  }
+}

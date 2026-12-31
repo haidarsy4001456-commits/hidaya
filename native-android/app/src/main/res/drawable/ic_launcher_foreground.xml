@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered inside the 66dp Adaptive Icon safe zone -->
+    <!-- Crescent finial atop the dome -->
+    <path
+        android:fillColor="#F4CF6D"
+        android:pathData="M54,26.5 A4.4,4.4 0 1,0 54,35.3 A3.6,3.6 0 1,1 54,26.5 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M53.2,35 L54.8,35 L54.8,38.5 L53.2,38.5 Z" />
+
+    <!-- Ornate geometric dome silhouette in brushed gold -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M54,37 C46,41 37,48 36,60 L40,60 C41,51 47.5,45 54,41.2 C60.5,45 67,51 68,60 L72,60 C71,48 62,41 54,37 Z" />
+    <!-- Inner dome lattice ribs -->
+    <path
+        android:strokeColor="#F4CF6D"
+        android:strokeWidth="1.4"
+        android:fillColor="#00000000"
+        android:pathData="M54,41.5 C48,47 46,53.5 46,60 M54,41.5 C60,47 62,53.5 62,60 M41,53 Q54,46 67,53 M39,58 Q54,51 69,58" />
+
+    <!-- Open book base representing Hidaya (Guidance) -->
+    <path
+        android:fillColor="#F4CF6D"
+        android:pathData="M34,62 Q44,61 54,66.5 Q64,61 74,62 L73,65 Q64,64 54,70 Q44,64 35,65 Z" />
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M36,67 Q45,66.5 54,72.5 Q63,66.5 72,67 L71,69.5 Q63,69 54,75.5 Q45,69 37,69.5 Z" />
+
+    <!-- Bottom gold accent diamond -->
+    <path
+        android:fillColor="#D4AF37"
+        android:pathData="M54,77.5 L57,80.5 L54,83.5 L51,80.5 Z" />
+</vector>

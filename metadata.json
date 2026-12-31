@@ -1,0 +1,6 @@
+{
+  "name": "HIDAYA – هداية",
+  "description": "Comprehensive bilingual daily Islamic platform for Prayer Times, Holy Quran, Hijri Calendar, Qibla Compass, Adhkar, Tasbih, Hadith, Duas, Zakat, Ramadan, and Islamic Knowledge.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

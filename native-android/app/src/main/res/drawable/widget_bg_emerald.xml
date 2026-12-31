@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base soft emerald diagonal gradient + delicate semi-transparent matte-gold border -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#174738"
+                android:centerColor="#0D2C22"
+                android:endColor="#071B15"
+                android:type="linear" />
+            <corners android:radius="22dp" />
+            <stroke
+                android:width="1.2dp"
+                android:color="#66D5B45C" />
+        </shape>
+    </item>
+
+    <!-- Subtle glassmorphism top-edge sheen highlight -->
+    <item
+        android:top="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:bottom="34dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#1DFBF7EE"
+                android:centerColor="#09FBF7EE"
+                android:endColor="#00FFFFFF"
+                android:type="linear" />
+            <corners
+                android:topLeftRadius="21dp"
+                android:topRightRadius="21dp"
+                android:bottomLeftRadius="12dp"
+                android:bottomRightRadius="12dp" />
+        </shape>
+    </item>
+</layer-list>

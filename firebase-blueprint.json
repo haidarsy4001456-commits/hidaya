@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile for optional cloud sync in HIDAYA.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth user ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address.",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile photo URL.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences for language, theme, prayer calculation, location, and home layout.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "en"]
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "fontScale": {
+          "type": "number",
+          "description": "Text zoom scale between 0.85 and 1.4."
+        },
+        "cityId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "cityName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "calculationMethod": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "asrJuristic": {
+          "type": "string",
+          "enum": ["shafi", "hanafi"]
+        },
+        "highLatitudeRule": {
+          "type": "string",
+          "enum": ["middle_of_the_night", "seventh_of_the_night", "twilight_angle"]
+        },
+        "adConsent": {
+          "type": "string",
+          "enum": ["unset", "personalized", "non_personalized", "declined"]
+        },
+        "homeCardOrder": {
+          "type": "array",
+          "description": "Ordered list of home widget IDs (max 12)."
+        },
+        "hiddenHomeCards": {
+          "type": "array",
+          "description": "List of hidden home widget IDs (max 12)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "language", "theme", "calculationMethod", "asrJuristic", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "User Quran reading progress, Khatma goal, Tasbih count, Ramadan tracker, and Knowledge progress.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastReadSurah": {
+          "type": "integer"
+        },
+        "lastReadAyah": {
+          "type": "integer"
+        },
+        "khatmaGoalPagesPerDay": {
+          "type": "integer"
+        },
+        "khatmaCompletedPages": {
+          "type": "integer"
+        },
+        "tasbihDailyCount": {
+          "type": "integer"
+        },
+        "tasbihTotalCount": {
+          "type": "integer"
+        },
+        "tasbihTarget": {
+          "type": "integer"
+        },
+        "tasbihSelectedDhikr": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ramadanFastingDays": {
+          "type": "array",
+          "description": "Array of Ramadan day numbers 1..30 marked as fasted."
+        },
+        "knowledgeCompletedIds": {
+          "type": "array",
+          "description": "IDs of completed educational articles/quizzes (max 100)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "lastReadSurah", "lastReadAyah", "tasbihDailyCount", "tasbihTotalCount", "updatedAt"]
+    },
+    "UserFavorite": {
+      "title": "UserFavorite",
+      "description": "Saved bookmark or favorite item for Quran ayahs, Hadiths, Duas, Adhkar, or Knowledge topics.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["ayah", "hadith", "dua", "dhikr", "knowledge"]
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "itemType", "itemId", "title", "createdAt"]
+    },
+    "UserReminder": {
+      "title": "UserReminder",
+      "description": "Custom reminder and notification preference for prayers, adhkar, or Quran reading.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["prayer", "adhkar", "quran", "event", "ramadan"]
+        },
+        "timeHHMM": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):([0-5]\\d)$",
+          "maxLength": 5
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "soundMode": {
+          "type": "string",
+          "enum": ["adhan", "chime", "silent", "off"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "title", "category", "enabled", "soundMode", "updatedAt"]
+    },
+    "WorshipLog": {
+      "title": "WorshipLog",
+      "description": "Daily worship completion log keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prayersCompleted": {
+          "type": "array",
+          "description": "List of completed prayer names (max 5)."
+        },
+        "adhkarMorning": {
+          "type": "boolean"
+        },
+        "adhkarEvening": {
+          "type": "boolean"
+        },
+        "quranPagesRead": {
+          "type": "integer"
+        },
+        "fasting": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["dateKey", "userId", "prayersCompleted", "adhkarMorning", "adhkarEvening", "quranPagesRead", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile document containing private account metadata."
+    },
+    "/users/{userId}/settings/{settingDocId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Owner-only settings document (docId: preferences)."
+    },
+    "/users/{userId}/progress/{progressDocId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Owner-only Quran, Tasbih, Ramadan, and Knowledge progress (docId: tracker)."
+    },
+    "/users/{userId}/favorites/{favoriteId}": {
+      "schema": { "$ref": "#/entities/UserFavorite" },
+      "description": "Owner-only favorites and bookmarks."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/UserReminder" },
+      "description": "Owner-only notification schedules and prayer alert modes."
+    },
+    "/users/{userId}/worshipLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/WorshipLog" },
+      "description": "Owner-only daily worship completion logs."
+    }
+  }
+}

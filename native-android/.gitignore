@@ -1,0 +1,13 @@
+# Gradle & Android Studio local files
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+
+# Release signing secrets (never commit)
+keystore.properties
+*.jks
+*.keystore
+release/

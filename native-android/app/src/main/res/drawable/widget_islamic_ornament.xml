@@ -1,0 +1,29 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Subtle geometric 8-point Islamic star (Rub el Hizb) ornament -->
+    <group android:translateX="70" android:translateY="68">
+        <path
+            android:pathData="M-26,-26 L26,-26 L26,26 L-26,26 Z"
+            android:strokeWidth="1.8"
+            android:strokeColor="#E8D28A"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M0,-36.8 L36.8,0 L0,36.8 L-36.8,0 Z"
+            android:strokeWidth="1.8"
+            android:strokeColor="#E8D28A"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M0,-14 A14,14 0 1,1 0,14 A14,14 0 1,1 0,-14 Z"
+            android:strokeWidth="1.2"
+            android:strokeColor="#FBF7EE"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M0,-44 A44,44 0 1,1 0,44 A44,44 0 1,1 0,-44 Z"
+            android:strokeWidth="0.9"
+            android:strokeColor="#E8D28A"
+            android:fillColor="#00000000" />
+    </group>
+</vector>
